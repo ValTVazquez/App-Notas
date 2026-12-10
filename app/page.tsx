@@ -1,69 +1,69 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import Link from "next/link";
+import { obtenerNotas } from "@/lib/consultas-notas";
+import { IconoMas } from "@/componentes/Iconos";
+
+async function NotasRecientes() {
+  const todas = await obtenerNotas();
+  const recientes = todas.slice(-3).reverse();
+
+  if (recientes.length === 0) {
+    return (
+      <p className="mt-4 text-suave">
+        Aún no tienes notas. Crea la primera y la verás aquí.
+      </p>
+    );
+  }
+
+  return (
+    <ul className="mt-4 divide-y divide-linea overflow-hidden rounded-xl border border-linea bg-superficie">
+      {recientes.map((nota) => (
+        <li key={nota.id}>
+          <Link
+            href={`/notas/${nota.id}`}
+            className="block px-4 py-3 transition-colors hover:bg-acento-suave"
+          >
+            <span className="block font-medium">{nota.titulo}</span>
+            <span className="mt-0.5 block truncate text-sm text-suave">
+              {nota.contenido}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="pagina">
+      <section className="max-w-2xl">
+        <h1 className="titulo-pagina text-4xl md:text-5xl">
+          Guarda tus notas y encuéntralas al instante
+        </h1>
+        <p className="mt-4 text-lg text-suave">
+          Crea, edita y busca notas desde tu computadora o tu celular. Cada
+          nota puede guardar el lugar donde la escribiste.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Link href="/notas/nueva" className="boton boton-primario">
+            <IconoMas className="size-4" />
+            Nueva nota
+          </Link>
+          <Link href="/notas" className="boton boton-secundario">
+            Ver todas las notas
+          </Link>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+      </section>
+
+      <section className="mt-12">
+        <h2 className="font-serif text-2xl font-semibold tracking-tight">
+          Notas recientes
+        </h2>
+        <Suspense fallback={<p className="mt-4 text-suave">Cargando notas...</p>}>
+          <NotasRecientes />
+        </Suspense>
+      </section>
+    </main>
   );
 }
