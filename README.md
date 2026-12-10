@@ -1,36 +1,35 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Notas App
 
-## Getting Started
+App de notas hecha con Next.js 16, TypeScript, Tailwind CSS, PostgreSQL y Drizzle ORM. Permite crear, ver, editar, borrar y buscar notas, guardar la ubicación de cada nota y se puede instalar como PWA.
 
-First, run the development server:
+## Requisitos
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+Node.js LTS, Docker Desktop y Git.
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Cómo ejecutarla
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+1. Instalar dependencias:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+        npm install
 
-## Learn More
+2. Crear la base de datos (el puerto 15432 evita puertos reservados por Windows):
 
-To learn more about Next.js, take a look at the following resources:
+        docker run --name notas-db -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=notas -p 15432:5432 -v notas-data:/var/lib/postgresql/data -d postgres:17
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+3. Copiar `.env.example` a `.env`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+4. Crear la tabla y los datos de ejemplo (el seed se ejecuta una sola vez):
 
-## Deploy on Vercel
+        npx drizzle-kit push
+        npx tsx base-de-datos/datos-iniciales.ts
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+5. Iniciar la app y abrir http://localhost:3000
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+        npm run dev
+
+## Estructura
+
+- `app/`: páginas y acciones del servidor
+- `componentes/`: piezas de la interfaz
+- `base-de-datos/`: conexión, esquema y datos iniciales
+- `lib/consultas-notas.ts`: consultas a la base de datos
